@@ -12,12 +12,12 @@ import org.springframework.web.bind.annotation.*;
 
 @RestController
 @AllArgsConstructor
-@RequestMapping("/api/v1/")
+@RequestMapping("/api/v1/shipments")
 public class ShipmentController {
 
     private final ShipmentService shipmentService;
 
-    @PostMapping("/shipment")
+    @PostMapping("")
     public ResponseEntity<ShipmentDto.ShipmentResponse > createShipment(@Valid @RequestBody ShipmentDto.CreateShipmentRequest request){
 
        var shipment=shipmentService.createShipment (request);
@@ -26,27 +26,27 @@ public class ShipmentController {
         return ResponseEntity.status(HttpStatus.CREATED).body(shipment);
     }
 
-    @GetMapping("/shipments")
+    @GetMapping("")
     public ResponseEntity<?> getAllShipments(){
 
        var shipment=shipmentService.getAllShipments ();
         return ResponseEntity.status(HttpStatus.OK).body(shipment);
     }
 
-    @GetMapping("/shipment/{id}")
+    @GetMapping("/{id}")
     public ResponseEntity<ShipmentDto.ShipmentResponse> getShipmentById(@PathVariable Long id){
 
         var shipment=shipmentService.getShipmentById(id);
         return ResponseEntity.status(HttpStatus.OK).body(shipment);
     }
 
-    @GetMapping("/shipment/tracking/{trackingId}")
+    @GetMapping("/tracking/{trackingId}")
     public ResponseEntity<ShipmentDto.ShipmentResponse> getShipmentByTrackingId(@PathVariable String trackingId){
         var shipment=shipmentService.getShipmentByTrackingId(trackingId);
         return ResponseEntity.status(HttpStatus.OK).body(shipment);
     }
 
-    @PutMapping("/shipment/{id}/status")
+    @PutMapping("/{id}/status")
     public ResponseEntity<ShipmentDto.ShipmentResponse> updateShipmentStatus(@PathVariable Long id, @RequestBody ShipmentDto.UpdateShipmentStatusRequest request){
         var shipment=shipmentService.updateShipmentStatus(id, request);
         return ResponseEntity.status(HttpStatus.OK).body(shipment);

@@ -3,13 +3,11 @@ package com.example.shipment.shipment.service;
 
 import com.example.shipment.shipment.dto.ShipmentDto;
 import com.example.shipment.shipment.entity.Shipment;
-import com.example.shipment.shipment.entity.ShipmentStatus;
 import com.example.shipment.shipment.repository.ShipmentRepository;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.stereotype.Service;
-
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
@@ -31,7 +29,7 @@ public class ShipmentService {
              .estimatedDelivery(request.getEstimatedDelivery())
              .build();
       shipmentRepository.save(shipment);
-        notifyShipmentStatusChange(shipment, "Shipment created");
+      notifyShipmentStatusChange(shipment, "Shipment created");
 
       return mapToResponse(shipment);
     }
@@ -57,21 +55,22 @@ public class ShipmentService {
     }
 
     public ShipmentDto.ShipmentResponse getShipmentById(Long id){
-        return mapToResponse(shipmentRepository.findById(id).orElseThrow());
+        return mapToResponse(shipmentRepository.findById(id).orElseThrow(() -> new RuntimeException("Shipment not found")));
     }
 
     public ShipmentDto.ShipmentResponse getShipmentByTrackingId(String id){
-        return mapToResponse(shipmentRepository.findByTrackingId(id).orElseThrow());
+        return mapToResponse(shipmentRepository.findByTrackingId(id).orElseThrow(() -> new RuntimeException("Shipment not found")));
     }
 
 public ShipmentDto.ShipmentResponse updateShipmentStatus(Long id, ShipmentDto.UpdateShipmentStatusRequest request){
-        Shipment shipment=shipmentRepository.findById(id).orElseThrow();
+        Shipment shipment=shipmentRepository.findById(id).orElseThrow(() -> new RuntimeException("Shipment not found"));
         shipment.setStatus(request.getStatus());
         if(request.getCurrentLocation() != null)
         {
             shipment.setCurrentLocation(request.getCurrentLocation());
         }
         shipmentRepository.save(shipment);
+    notifyShipmentStatusChange(shipment, "Status updated");
         return mapToResponse(shipment);
 }
 
@@ -86,7 +85,7 @@ public void notifyShipmentStatusChange(Shipment shipment ,String message){
                 .timestamp(LocalDateTime.now().toString())
                 .build();
        simpMessagingTemplate.convertAndSend("/topic/shipment-status-updates",update);
-    simpMessagingTemplate.convertAndSend("/topic/shipment"+shipment.getId(),update);
+    simpMessagingTemplate.convertAndSend("/topic/shipment/"+shipment.getId(),update);
 
     log.info("Shipment status updated: {}", update);
 };
