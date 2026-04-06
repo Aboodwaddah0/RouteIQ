@@ -1,13 +1,14 @@
 package com.example.shipment.shipment.config;
 
-import com.example.shipment.security.JwtAuthFilter;
+import com.example.shipment.shipment.security.JwtAuthFilter;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
-
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 
@@ -26,16 +27,16 @@ public class SecurityConfig {
 
                 .authorizeHttpRequests(auth -> auth
 
-                        // public
+
                         .requestMatchers("/api/v1/auth/**").permitAll()
 
-                        // admin فقط
+
                         .requestMatchers("/api/v1/admin/**").hasRole("ADMIN")
 
-                        // ops + admin
+
                         .requestMatchers("/api/v1/shipments/**").hasAnyRole("ADMIN", "OPS")
 
-                        // customer
+
                         .requestMatchers("/api/v1/tracking/**").hasAnyRole("CUSTOMER", "ADMIN")
 
                         .anyRequest().authenticated()
@@ -45,4 +46,10 @@ public class SecurityConfig {
 
         return http.build();
     }
+
+    @Bean
+    public PasswordEncoder passwordEncoder() {
+        return new BCryptPasswordEncoder();
+    }
+
 }

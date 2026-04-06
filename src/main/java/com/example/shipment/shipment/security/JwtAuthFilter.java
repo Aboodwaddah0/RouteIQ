@@ -1,4 +1,4 @@
-package com.example.shipment.security;
+package com.example.shipment.shipment.security;
 
 import com.example.shipment.shipment.service.CustomUserDetailsService;
 import com.example.shipment.shipment.service.JwtService;
@@ -12,10 +12,12 @@ import org.springframework.security.authentication.UsernamePasswordAuthenticatio
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.web.authentication.WebAuthenticationDetailsSource;
+import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
 
+@Component
 @RequiredArgsConstructor
 public class JwtAuthFilter extends OncePerRequestFilter {
 
@@ -28,30 +30,30 @@ public class JwtAuthFilter extends OncePerRequestFilter {
                                     FilterChain filterChain)
             throws ServletException, IOException {
 
-        // 1. قراءة الهيدر
+
         final String authHeader = request.getHeader("Authorization");
         final String jwt;
         final String username;
 
-        // إذا ما في توكن كمل عادي
+
         if (authHeader == null || !authHeader.startsWith("Bearer ")) {
             filterChain.doFilter(request, response);
             return;
         }
 
-        // 2. استخراج التوكن
+
         jwt = authHeader.substring(7);
 
-        // 3. استخراج username من التوكن
+
         username = jwtService.extractUsername(jwt);
 
-        // 4. إذا المستخدم مش authenticated
+
         if (username != null && SecurityContextHolder.getContext().getAuthentication() == null) {
 
-            // 5. تحميل المستخدم من DB
+
             UserDetails userDetails = userDetailsService.loadUserByUsername(username);
 
-            // 6. تحقق من صحة التوكن
+
             if (jwtService.isTokenValid(jwt, userDetails)) {
 
                 UsernamePasswordAuthenticationToken authToken =
@@ -65,12 +67,12 @@ public class JwtAuthFilter extends OncePerRequestFilter {
                         new WebAuthenticationDetailsSource().buildDetails(request)
                 );
 
-                // 7. حفظه في السيكيورتي
+
                 SecurityContextHolder.getContext().setAuthentication(authToken);
             }
         }
 
-        // 8. كمل الفلتر
+
         filterChain.doFilter(request, response);
     }
 }
