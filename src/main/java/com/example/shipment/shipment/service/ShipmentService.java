@@ -3,7 +3,9 @@ package com.example.shipment.shipment.service;
 
 import com.example.shipment.shipment.dto.ShipmentDto;
 import com.example.shipment.shipment.entity.Shipment;
+import com.example.shipment.shipment.entity.ShipmentStatusHistory;
 import com.example.shipment.shipment.repository.ShipmentRepository;
+import com.example.shipment.shipment.repository.ShipmentStatusHistoryRepository;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.messaging.simp.SimpMessagingTemplate;
@@ -19,19 +21,27 @@ public class ShipmentService {
 
     private final ShipmentRepository shipmentRepository;
     private final SimpMessagingTemplate simpMessagingTemplate;
+    private final ShipmentStatusHistoryRepository historyRepository;
 
     public ShipmentDto.ShipmentResponse  createShipment(ShipmentDto.CreateShipmentRequest request) {
         String trackingId = generateTrackingId();
-     Shipment shipment = Shipment.builder()
-             .trackingId(trackingId)
-             .origin(request.getOrigin())
-             .destination(request.getDestination())
-             .estimatedDelivery(request.getEstimatedDelivery())
-             .build();
-      shipmentRepository.save(shipment);
-      notifyShipmentStatusChange(shipment, "Shipment created");
+        Shipment shipment = Shipment.builder()
+                .trackingId(trackingId)
+                .origin(request.getOrigin())
+                .destination(request.getDestination())
+                .estimatedDelivery(request.getEstimatedDelivery())
+                .build();
+        shipmentRepository.save(shipment);
+        ShipmentStatusHistory history = saveHistory(
+                shipment,
+                "CREATED",
+                "Shipment created",
+                "SYSTEM",
+                null
+        );
+        notifyShipmentStatusChange(shipment, history);
 
-      return mapToResponse(shipment);
+        return mapToResponse(shipment);
     }
 
 
@@ -62,36 +72,94 @@ public class ShipmentService {
         return mapToResponse(shipmentRepository.findByTrackingId(id).orElseThrow(() -> new RuntimeException("Shipment not found")));
     }
 
-public ShipmentDto.ShipmentResponse updateShipmentStatus(Long id, ShipmentDto.UpdateShipmentStatusRequest request){
+    public ShipmentDto.ShipmentResponse updateShipmentStatus(Long id, ShipmentDto.UpdateShipmentStatusRequest request){
         Shipment shipment=shipmentRepository.findById(id).orElseThrow(() -> new RuntimeException("Shipment not found"));
+        if (request.getStatus() == null) {
+            throw new RuntimeException("Status is required");
+        }
+
         shipment.setStatus(request.getStatus());
         if(request.getCurrentLocation() != null)
         {
             shipment.setCurrentLocation(request.getCurrentLocation());
         }
         shipmentRepository.save(shipment);
-    notifyShipmentStatusChange(shipment, "Status updated");
+
+        String message = request.getMessage() == null || request.getMessage().isBlank()
+                ? "Status updated to " + shipment.getStatus()
+                : request.getMessage();
+        String changedBy = request.getChangedBy() == null || request.getChangedBy().isBlank()
+                ? "ADMIN_PORTAL"
+                : request.getChangedBy();
+
+        ShipmentStatusHistory history = saveHistory(
+                shipment,
+                "STATUS_UPDATED",
+                message,
+                changedBy,
+                request.getReasonCode()
+        );
+
+        notifyShipmentStatusChange(shipment, history);
         return mapToResponse(shipment);
-}
+    }
 
 
-public void notifyShipmentStatusChange(Shipment shipment ,String message){
-       var update =ShipmentDto.StatusUpdateMessage.builder()
-                .id(shipment.getId())
+    public void notifyShipmentStatusChange(Shipment shipment, ShipmentStatusHistory historyEvent){
+
+
+        var history = mapToHistoryResponse(historyEvent);
+
+        simpMessagingTemplate.convertAndSend("/topic/shipment-status-updates",history);
+        simpMessagingTemplate.convertAndSend("/topic/shipment/"+shipment.getId(),history);
+
+        log.info("Shipment status updated: {}", history);
+    };
+
+
+    private ShipmentStatusHistory saveHistory(
+            Shipment shipment,
+            String eventType,
+            String message,
+            String changedBy,
+            String reasonCode
+    ) {
+        ShipmentStatusHistory history = ShipmentStatusHistory.builder()
+                .shipment(shipment)
                 .status(shipment.getStatus())
-                .currentLocation(shipment.getCurrentLocation())
+                .eventType(eventType)
+                .location(shipment.getCurrentLocation())
                 .message(message)
-                .trackingId(shipment.getTrackingId())
-                .timestamp(LocalDateTime.now().toString())
+                .changedBy(changedBy)
+                .reasonCode(reasonCode)
+                .timestamp(LocalDateTime.now())
                 .build();
-       simpMessagingTemplate.convertAndSend("/topic/shipment-status-updates",update);
-    simpMessagingTemplate.convertAndSend("/topic/shipment/"+shipment.getId(),update);
 
-    log.info("Shipment status updated: {}", update);
-};
+        return historyRepository.save(history);
+    }
 
+    public List<ShipmentDto.ShipmentHistoryResponse> getShipmentHistory(Long shipmentId) {
 
+        return historyRepository
+                .findByShipmentIdOrderByTimestampAsc(shipmentId)
+                .stream()
+                .map(this::mapToHistoryResponse)
+                .toList();
+    }
 
+    private ShipmentDto.ShipmentHistoryResponse mapToHistoryResponse(ShipmentStatusHistory history) {
+        return ShipmentDto.ShipmentHistoryResponse.builder()
+                .shipmentId(history.getShipment().getId())
+                .trackingId(history.getShipment().getTrackingId())
+                .status(history.getStatus().toString())
+                .eventType(history.getEventType())
+                .location(history.getLocation())
+                .message(history.getMessage())
+                .changedBy(history.getChangedBy())
+                .reasonCode(history.getReasonCode())
+                .timestamp(history.getTimestamp().toString())
+                .build();
+    }
 
     public String generateTrackingId() {
         return "TRK-"+ UUID.randomUUID().toString().substring(0, 8).toUpperCase();

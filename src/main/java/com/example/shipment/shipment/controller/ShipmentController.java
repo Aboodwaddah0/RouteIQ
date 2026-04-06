@@ -8,6 +8,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
 
 
 @RestController
@@ -20,7 +21,7 @@ public class ShipmentController {
     @PostMapping("")
     public ResponseEntity<ShipmentDto.ShipmentResponse > createShipment(@Valid @RequestBody ShipmentDto.CreateShipmentRequest request){
 
-       var shipment=shipmentService.createShipment (request);
+        var shipment=shipmentService.createShipment (request);
 
 
         return ResponseEntity.status(HttpStatus.CREATED).body(shipment);
@@ -29,7 +30,7 @@ public class ShipmentController {
     @GetMapping("")
     public ResponseEntity<?> getAllShipments(){
 
-       var shipment=shipmentService.getAllShipments ();
+        var shipment=shipmentService.getAllShipments ();
         return ResponseEntity.status(HttpStatus.OK).body(shipment);
     }
 
@@ -50,6 +51,12 @@ public class ShipmentController {
     public ResponseEntity<ShipmentDto.ShipmentResponse> updateShipmentStatus(@PathVariable Long id, @RequestBody ShipmentDto.UpdateShipmentStatusRequest request){
         var shipment=shipmentService.updateShipmentStatus(id, request);
         return ResponseEntity.status(HttpStatus.OK).body(shipment);
+    }
+
+    @GetMapping("/{id}/history")
+    public ResponseEntity<List<ShipmentDto.ShipmentHistoryResponse>> getShipmentHistory(@PathVariable Long id) {
+        var history = shipmentService.getShipmentHistory(id);
+        return ResponseEntity.ok(history);
     }
 
 }
