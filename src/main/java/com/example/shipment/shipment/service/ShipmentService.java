@@ -4,6 +4,7 @@ package com.example.shipment.shipment.service;
 import com.example.shipment.shipment.dto.ShipmentDto;
 import com.example.shipment.shipment.entity.Shipment;
 import com.example.shipment.shipment.entity.ShipmentStatusHistory;
+import com.example.shipment.shipment.exception.ResourceNotFoundException;
 import com.example.shipment.shipment.repository.ShipmentRepository;
 import com.example.shipment.shipment.repository.ShipmentStatusHistoryRepository;
 import lombok.AllArgsConstructor;
@@ -65,17 +66,17 @@ public class ShipmentService {
     }
 
     public ShipmentDto.ShipmentResponse getShipmentById(Long id){
-        return mapToResponse(shipmentRepository.findById(id).orElseThrow(() -> new RuntimeException("Shipment not found")));
+        return mapToResponse(shipmentRepository.findById(id).orElseThrow(() -> new ResourceNotFoundException("Shipment not found with id: " + id)));
     }
 
     public ShipmentDto.ShipmentResponse getShipmentByTrackingId(String id){
-        return mapToResponse(shipmentRepository.findByTrackingId(id).orElseThrow(() -> new RuntimeException("Shipment not found")));
+        return mapToResponse(shipmentRepository.findByTrackingId(id).orElseThrow(() -> new ResourceNotFoundException("Shipment not found with tracking id: " + id)));
     }
 
     public ShipmentDto.ShipmentResponse updateShipmentStatus(Long id, ShipmentDto.UpdateShipmentStatusRequest request){
-        Shipment shipment=shipmentRepository.findById(id).orElseThrow(() -> new RuntimeException("Shipment not found"));
+        Shipment shipment=shipmentRepository.findById(id).orElseThrow(() -> new ResourceNotFoundException("Shipment not found with id: " + id));
         if (request.getStatus() == null) {
-            throw new RuntimeException("Status is required");
+            throw new IllegalArgumentException("Status is required");
         }
 
         shipment.setStatus(request.getStatus());

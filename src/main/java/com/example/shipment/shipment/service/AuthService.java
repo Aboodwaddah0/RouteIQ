@@ -4,6 +4,9 @@ import com.example.shipment.shipment.dto.AuthDto;
 import com.example.shipment.shipment.dto.UserDto;
 import com.example.shipment.shipment.entity.Role;
 import com.example.shipment.shipment.entity.User;
+import com.example.shipment.shipment.exception.DuplicateResourceException;
+import com.example.shipment.shipment.exception.InvalidCredentialsException;
+import com.example.shipment.shipment.exception.ResourceNotFoundException;
 import com.example.shipment.shipment.repository.UserRepository;
 import lombok.AllArgsConstructor;
 import com.example.shipment.shipment.entity.CustomUserDetails;
@@ -18,6 +21,10 @@ private final JwtService jwtService;
 private final UserRepository userRepository;
 private final PasswordEncoder passwordEncoder;
 public AuthDto.RegisterResponse register(AuthDto.RegisterRequest request) {
+
+    if (userRepository.findByUsername(request.getUsername()).isPresent()) {
+        throw new DuplicateResourceException("Username already exists: " + request.getUsername());
+    }
 
     User user=User.builder()
             .username(request.getUsername())
@@ -44,8 +51,9 @@ public AuthDto.RegisterResponse register(AuthDto.RegisterRequest request) {
     public AuthDto.LoginResponse login(AuthDto.LoginRequest request) {
 
         User user = userRepository.findByUsername(request.getUsername())
-                .orElseThrow(() -> new RuntimeException("User not found"));
-        if  (!passwordEncoder.matches(request.getPassword(), user.getPassword())) {throw new RuntimeException("Invalid password");
+                .orElseThrow(() -> new ResourceNotFoundException("User not found: " + request.getUsername()));
+        if  (!passwordEncoder.matches(request.getPassword(), user.getPassword())) {
+            throw new InvalidCredentialsException("Invalid password");
         }
 
         String generatedToken = jwtService.generateToken(new CustomUserDetails(user));

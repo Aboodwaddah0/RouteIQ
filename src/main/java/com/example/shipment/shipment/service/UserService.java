@@ -2,6 +2,8 @@ package com.example.shipment.shipment.service;
 import com.example.shipment.shipment.dto.UserDto;
 import com.example.shipment.shipment.entity.Role;
 import com.example.shipment.shipment.entity.User;
+import com.example.shipment.shipment.exception.DuplicateResourceException;
+import com.example.shipment.shipment.exception.ResourceNotFoundException;
 import com.example.shipment.shipment.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -19,7 +21,7 @@ public class UserService {
 
     public UserDto.UserResponse getUserById(Long id) {
         User user = userRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("User not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("User not found with id: " + id));
 
         return mapToUserResponse(user);
     }
@@ -33,6 +35,11 @@ public class UserService {
 
 
     public UserDto.UserResponse createUser(UserDto.CreateUserRequest request){
+           // Check if username already exists
+           if (userRepository.findByUsername(request.getUsername()).isPresent()) {
+               throw new DuplicateResourceException("Username already exists: " + request.getUsername());
+           }
+
            User user = User.builder()
                    .username(request.getUsername())
                    .password(passwordEncoder.encode(request.getPassword()))
@@ -52,7 +59,7 @@ public class UserService {
     public UserDto.UserResponse updateUser(Long id, UserDto.CreateUserRequest request) {
 
         User user = userRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("User not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("User not found with id: " + id));
 
         user.setUsername(request.getUsername());
         user.setPassword(passwordEncoder.encode(request.getPassword()));
@@ -69,7 +76,7 @@ public class UserService {
 
     public void deleteUser(Long id) {
         if (!userRepository.existsById(id)) {
-            throw new RuntimeException("User not found");
+            throw new ResourceNotFoundException("User not found with id: " + id);
         }
         userRepository.deleteById(id);
     }
