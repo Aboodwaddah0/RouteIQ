@@ -38,6 +38,10 @@ public class Shipment {
     private String estimatedDelivery;
     private String currentLocation;
 
+    @ManyToOne
+    @JoinColumn(name = "customer_id", nullable = false)
+    private User customer;
+
     @PrePersist
     protected void onCreate() {
         createdAt = LocalDateTime.now();

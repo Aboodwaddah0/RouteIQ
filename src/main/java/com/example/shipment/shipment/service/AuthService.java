@@ -20,32 +20,7 @@ public class AuthService {
 private final JwtService jwtService;
 private final UserRepository userRepository;
 private final PasswordEncoder passwordEncoder;
-public AuthDto.RegisterResponse register(AuthDto.RegisterRequest request) {
 
-    if (userRepository.findByUsername(request.getUsername()).isPresent()) {
-        throw new DuplicateResourceException("Username already exists: " + request.getUsername());
-    }
-
-    User user=User.builder()
-            .username(request.getUsername())
-            .password(passwordEncoder.encode(request.getPassword()))
-            .Email(request.getEmail())
-            .city(request.getCity())
-            .address(request.getAddress())
-            .phoneNumber(request.getPhoneNumber())
-            .role(Role.valueOf(request.getRole()))
-            .build();
-            userRepository.save(user);
-
-   return AuthDto.RegisterResponse.builder()
-           .username(user.getUsername())
-           .Email(user.getEmail())
-           .password(user.getPassword())
-           .city(user.getCity())
-           .address(user.getAddress())
-           .phoneNumber(user.getPhoneNumber())
-           .build();
-}
 
 
     public AuthDto.LoginResponse login(AuthDto.LoginRequest request) {
@@ -63,6 +38,7 @@ public AuthDto.RegisterResponse register(AuthDto.RegisterRequest request) {
                 .message("Login successful")
                 .build();
     }
+
 
 
 

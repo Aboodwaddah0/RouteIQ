@@ -47,7 +47,6 @@ public class UserService {
                    .city(request.getCity())
                    .address(request.getAddress())
                    .phoneNumber(request.getPhoneNumber())
-                   .zipCode(request.getZipCode())
                    .role(Role.valueOf(request.getRole()))
                    .build();
 
@@ -66,7 +65,6 @@ public class UserService {
         user.setCity(request.getCity());
         user.setAddress(request.getAddress());
         user.setPhoneNumber(request.getPhoneNumber());
-        user.setZipCode(request.getZipCode());
         user.setRole(Role.valueOf(request.getRole()));
 
         userRepository.save(user);
@@ -81,6 +79,9 @@ public class UserService {
         userRepository.deleteById(id);
     }
 
+
+
+
     public UserDto.UserResponse mapToUserResponse(User user){
            return UserDto.UserResponse.builder()
                    .username(user.getUsername())
@@ -89,7 +90,6 @@ public class UserService {
                    .city(user.getCity())
                    .address(user.getAddress())
                    .phoneNumber(user.getPhoneNumber())
-                   .zipCode(user.getZipCode())
                    .role(user.getRole().name())
                    .build();
     }

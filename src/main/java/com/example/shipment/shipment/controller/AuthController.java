@@ -15,10 +15,6 @@ import org.springframework.web.bind.annotation.RestController;
 public class AuthController {
     private final AuthService authService;
 
-    @PostMapping("/register")
-    public ResponseEntity<AuthDto.RegisterResponse> register( @RequestBody AuthDto.RegisterRequest request) {
-        return ResponseEntity.ok(authService.register(request));
-    }
     @PostMapping("/login")
     public ResponseEntity<AuthDto.LoginResponse> login( @RequestBody AuthDto.LoginRequest request) {
         return ResponseEntity.ok(authService.login(request));

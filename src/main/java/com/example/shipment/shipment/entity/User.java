@@ -3,6 +3,8 @@ package com.example.shipment.shipment.entity;
 import jakarta.persistence.*;
 import lombok.*;
 
+import java.util.List;
+
 @Entity
 @AllArgsConstructor
 @NoArgsConstructor
@@ -13,7 +15,7 @@ import lombok.*;
 public class User  {
 
     @Id
-    @GeneratedValue
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
     @Column(nullable = false)
     private String username;
@@ -30,13 +32,17 @@ public class User  {
     private String address;
     @Column(nullable = false)
     private String city;
-    private String state;
-    private String zipCode;
+
+
+    @OneToMany(mappedBy = "customer", cascade = CascadeType.ALL)
+    private List<Shipment> shipments;
 
     @PrePersist
     public void setDefaultRole() {
         if (role == null) {
-            role = Role.CUSTOMER;
+            role = Role.OPS;
         }
     }
+
+
 }

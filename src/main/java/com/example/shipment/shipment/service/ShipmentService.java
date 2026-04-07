@@ -42,13 +42,13 @@ public class ShipmentService {
         );
         notifyShipmentStatusChange(shipment, history);
 
-        return mapToResponse(shipment);
+        return mapToShipmentResponse(shipment);
     }
 
 
 
 
-    public ShipmentDto.ShipmentResponse  mapToResponse(Shipment shipment){
+    public ShipmentDto.ShipmentResponse  mapToShipmentResponse(Shipment shipment){
         return ShipmentDto.ShipmentResponse .builder()
                 .id(shipment.getId())
                 .trackingId(shipment.getTrackingId())
@@ -62,15 +62,20 @@ public class ShipmentService {
     }
 
     public List<ShipmentDto.ShipmentResponse> getAllShipments(){
-        return shipmentRepository.findAll().stream().map(this::mapToResponse).toList();
+        return shipmentRepository.findAll().stream().map(this::mapToShipmentResponse).toList();
     }
 
     public ShipmentDto.ShipmentResponse getShipmentById(Long id){
-        return mapToResponse(shipmentRepository.findById(id).orElseThrow(() -> new ResourceNotFoundException("Shipment not found with id: " + id)));
+        return mapToShipmentResponse(shipmentRepository.findById(id).orElseThrow(() -> new ResourceNotFoundException("Shipment not found with id: " + id)));
+    }
+
+    public Shipment getShipmentEntityById(Long id) {
+        return shipmentRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Shipment not found"));
     }
 
     public ShipmentDto.ShipmentResponse getShipmentByTrackingId(String id){
-        return mapToResponse(shipmentRepository.findByTrackingId(id).orElseThrow(() -> new ResourceNotFoundException("Shipment not found with tracking id: " + id)));
+        return mapToShipmentResponse(shipmentRepository.findByTrackingId(id).orElseThrow(() -> new ResourceNotFoundException("Shipment not found with tracking id: " + id)));
     }
 
     public ShipmentDto.ShipmentResponse updateShipmentStatus(Long id, ShipmentDto.UpdateShipmentStatusRequest request){
@@ -102,7 +107,7 @@ public class ShipmentService {
         );
 
         notifyShipmentStatusChange(shipment, history);
-        return mapToResponse(shipment);
+        return mapToShipmentResponse(shipment);
     }
 
 
@@ -147,6 +152,8 @@ public class ShipmentService {
                 .map(this::mapToHistoryResponse)
                 .toList();
     }
+
+
 
     private ShipmentDto.ShipmentHistoryResponse mapToHistoryResponse(ShipmentStatusHistory history) {
         return ShipmentDto.ShipmentHistoryResponse.builder()
