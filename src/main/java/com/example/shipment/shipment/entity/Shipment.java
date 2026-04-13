@@ -29,14 +29,22 @@ public class Shipment {
     @Column(nullable = false)
     private String destination;
 
+    @Column(columnDefinition = "TEXT")
+    private String details;
+
     @Column(nullable = false)
     private LocalDateTime createdAt;
 
     @Column(nullable = false)
-    private   LocalDateTime updatedAt;
+    private LocalDateTime updatedAt;
 
     private String estimatedDelivery;
     private String currentLocation;
+    
+    private Double latitude;
+    private Double longitude;
+    private Double destinationLatitude;
+    private Double destinationLongitude;
 
     @ManyToOne
     @JoinColumn(name = "customer_id", nullable = false)

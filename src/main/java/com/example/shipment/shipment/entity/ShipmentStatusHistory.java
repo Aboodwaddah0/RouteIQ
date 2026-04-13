@@ -38,4 +38,7 @@ public class ShipmentStatusHistory {
     private String reasonCode;
 
     private LocalDateTime timestamp;
+    
+    private Double latitude;
+    private Double longitude;
 }

@@ -17,7 +17,12 @@ public class ShipmentDto {
         @NotBlank(message = "Destination cannot be blank")
         private String destination;
 
+        private String details;
         private String estimatedDelivery;
+        private Double originLatitude;
+        private Double originLongitude;
+        private Double destinationLatitude;
+        private Double destinationLongitude;
     }
 
     @NoArgsConstructor
@@ -34,6 +39,11 @@ public class ShipmentDto {
         private String updatedAt;
         private String origin;
         private String destination;
+        private String details;
+        private Double latitude;
+        private Double longitude;
+        private Double destinationLatitude;
+        private Double destinationLongitude;
     }
 
     @NoArgsConstructor
@@ -47,6 +57,8 @@ public class ShipmentDto {
         private String message;
         private String changedBy;
         private String reasonCode;
+        private Double latitude;
+        private Double longitude;
     }
 
     @NoArgsConstructor
@@ -64,6 +76,8 @@ public class ShipmentDto {
         private String changedBy;
         private String reasonCode;
         private String timestamp;
+        private Double latitude;
+        private Double longitude;
     }
 
     @NoArgsConstructor
@@ -81,6 +95,8 @@ public class ShipmentDto {
         private String changedBy;
         private String reasonCode;
         private String timestamp;
+        private Double latitude;
+        private Double longitude;
     }
 
 }

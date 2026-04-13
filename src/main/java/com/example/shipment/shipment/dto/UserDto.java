@@ -17,7 +17,7 @@ public class UserDto {
         @NotBlank(message = "Password cannot be blank")
         private String password;
         @Email(message = "Invalid email format")
-        private String Email;
+        private String email;
        @NotBlank(message = "Role cannot be blank")
         private String role;
         @Pattern(regexp = "\\d{10,15}", message = "Invalid phone number")
@@ -26,8 +26,6 @@ public class UserDto {
         private String address;
         @NotBlank(message = "City cannot be blank")
         private String city;
-        private String state;
-        private String zipCode;
     }
     @NoArgsConstructor
     @AllArgsConstructor
@@ -35,14 +33,12 @@ public class UserDto {
     @Getter
     @Setter
     public static class UserResponse {
+        private Long id;
         private String username;
-        private String password;
         private String role;
         private String email;
         private String phoneNumber;
         private String address;
         private String city;
-        private String state;
-        private String zipCode;
     }
 }

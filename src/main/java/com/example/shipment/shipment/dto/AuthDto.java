@@ -7,9 +7,6 @@ import lombok.*;
 
 public class AuthDto {
 
-
-
-
     @NoArgsConstructor
     @AllArgsConstructor
     @Builder
@@ -28,10 +25,10 @@ public class AuthDto {
     @Getter
     @Setter
     public static class LoginResponse{
-
         private String token;
         private String message;
+        private String username;
+        private String role;
     }
-
 
 }

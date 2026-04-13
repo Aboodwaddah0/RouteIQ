@@ -84,8 +84,8 @@ public class UserService {
 
     public UserDto.UserResponse mapToUserResponse(User user){
            return UserDto.UserResponse.builder()
+                   .id(user.getId())
                    .username(user.getUsername())
-                   .password(user.getPassword())
                    .email(user.getEmail())
                    .city(user.getCity())
                    .address(user.getAddress())

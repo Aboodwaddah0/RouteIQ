@@ -4,7 +4,6 @@ import com.example.shipment.shipment.security.JwtAuthFilter;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
@@ -21,27 +20,16 @@ public class SecurityConfig {
 
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
-
         http
                 .csrf(csrf -> csrf.disable())
-
                 .authorizeHttpRequests(auth -> auth
-
-
                         .requestMatchers("/api/v1/auth/**").permitAll()
-
-
+                        .requestMatchers("/api/v1/shipments/tracking/**").permitAll()
                         .requestMatchers("/api/v1/admin/**").hasRole("ADMIN")
-
-
                         .requestMatchers("/api/v1/shipments/**").hasAnyRole("ADMIN", "OPS")
-
-
-                        .requestMatchers("/api/v1/tracking/**").hasAnyRole("CUSTOMER", "ADMIN")
-
+                        .requestMatchers("/api/v1/users/**").hasAnyRole("ADMIN", "OPS")
                         .anyRequest().authenticated()
                 )
-
                 .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class);
 
         return http.build();
@@ -51,5 +39,4 @@ public class SecurityConfig {
     public PasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder();
     }
-
 }
