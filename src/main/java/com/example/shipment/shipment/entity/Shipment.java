@@ -1,5 +1,6 @@
 package com.example.shipment.shipment.entity;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -46,6 +47,7 @@ public class Shipment {
     private Double destinationLatitude;
     private Double destinationLongitude;
 
+    @JsonIgnore
     @ManyToOne
     @JoinColumn(name = "customer_id", nullable = false)
     private User customer;

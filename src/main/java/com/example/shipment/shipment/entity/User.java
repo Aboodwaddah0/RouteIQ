@@ -1,5 +1,6 @@
 package com.example.shipment.shipment.entity;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -19,6 +20,7 @@ public class User  {
     private Long id;
     @Column(nullable = false)
     private String username;
+    @JsonIgnore
     @Column(nullable = false)
     private String password;
     @Column(nullable = false)
@@ -34,6 +36,7 @@ public class User  {
     private String city;
 
 
+    @JsonIgnore
     @OneToMany(mappedBy = "customer", cascade = CascadeType.ALL)
     private List<Shipment> shipments;
 
